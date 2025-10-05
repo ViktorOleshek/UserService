@@ -1,0 +1,17 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Folder Include="Abstraction\Services\" />
+    <Folder Include="Abstraction\Repositories\" />
+    <Folder Include="Entities\" />
+    <Folder Include="Constants\" />
+  </ItemGroup>
+
+</Project>

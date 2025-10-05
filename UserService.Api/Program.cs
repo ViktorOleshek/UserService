@@ -1,10 +1,21 @@
-var builder = WebApplication.CreateBuilder(args);
+using UserService.Api.Extensions;
+using UserService.Application.Extensions;
+using UserService.Infrastructure.Extensions;
+using UserService.Persistence.Extensions;
 
+var builder = WebApplication.CreateBuilder(args);
+var services = builder.Services;
+var configuration = builder.Configuration;
 // Add services to the container.
 
-builder.Services.AddControllers();
+services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+services.AddOpenApi();
+
+services.AddPersistence()
+        .AddInfrastructure(configuration)
+        .AddApplication()
+        .AddApi();
 
 var app = builder.Build();
 
