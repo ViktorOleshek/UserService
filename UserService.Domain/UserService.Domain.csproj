@@ -1,17 +1,21 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <OutputType>Library</OutputType>
-    <TargetFramework>net9.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-  </PropertyGroup>
+	<PropertyGroup>
+		<OutputType>Library</OutputType>
+		<TargetFramework>net9.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+	</PropertyGroup>
 
-  <ItemGroup>
-    <Folder Include="Abstraction\Services\" />
-    <Folder Include="Abstraction\Repositories\" />
-    <Folder Include="Entities\" />
-    <Folder Include="Constants\" />
-  </ItemGroup>
+	<ItemGroup>
+		<Folder Include="Abstraction\Services\" />
+		<Folder Include="Abstraction\Repositories\" />
+		<Folder Include="Entities\" />
+		<Folder Include="Constants\" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="FluentResults" Version="3.17.0" />
+	</ItemGroup>
 
 </Project>

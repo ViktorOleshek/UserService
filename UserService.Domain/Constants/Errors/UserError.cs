@@ -1,3 +1,5 @@
+using FluentResults;
+
 namespace UserService.Domain.Constants.Errors;
 
 public static class UserError
