@@ -16,7 +16,7 @@ public abstract class BaseRepository<TEntity, TKey> : IRepository<TEntity, TKey>
     }
 
     public virtual Task<TEntity?> GetByIdAsync(TKey id, CancellationToken cancellationToken = default)
-        => Set.FindAsync(new object?[] { id }, cancellationToken).AsTask();
+        => Set.FindAsync(new object? [] { id }, cancellationToken).AsTask();
 
     public virtual Task AddAsync(TEntity entity, CancellationToken cancellationToken = default)
         => Set.AddAsync(entity, cancellationToken).AsTask();

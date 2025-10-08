@@ -1,10 +1,12 @@
+using FluentResults;
 using MediatR;
 using UserService.Domain.Abstraction.Repositories;
+using UserService.Domain.Constants.Errors;
 using UserService.Domain.Contracts;
 
 namespace UserService.Application.Commands.UpdateUser;
 
-public class UpdateUserCommandHandler : IRequestHandler<UpdateUserCommand, UserDto>
+public class UpdateUserCommandHandler : IRequestHandler<UpdateUserCommand, Result<UserDto>>
 {
     private readonly IUnitOfWork _uow;
 
@@ -13,10 +15,11 @@ public class UpdateUserCommandHandler : IRequestHandler<UpdateUserCommand, UserD
         _uow = uow;
     }
 
-    public async Task<UserDto> Handle(UpdateUserCommand request, CancellationToken cancellationToken)
+    public async Task<Result<UserDto>> Handle(UpdateUserCommand request, CancellationToken cancellationToken)
     {
-        var user = await _uow.Users.GetByIdAsync(request.Id, cancellationToken) 
-            ?? throw new KeyNotFoundException($"User with id {request.Id} not found");
+        var user = await _uow.Users.GetByIdAsync(request.Id, cancellationToken);
+        if (user is null)
+            return Result.Fail(UserError.NotFound(request.Id));
 
         user.FullName = request.FullName;
         user.Phone = request.Phone;
@@ -26,9 +29,9 @@ public class UpdateUserCommandHandler : IRequestHandler<UpdateUserCommand, UserD
         _uow.Users.Update(user);
         await _uow.SaveChangesAsync(cancellationToken);
 
-        return Map(user);
+        return Result.Ok(Map(user));
     }
 
-    private static UserDto Map(UserService.Domain.Entities.User u) => 
+    private static UserDto Map(UserService.Domain.Entities.User u) =>
         new(u.Id, u.FullName, u.Email, u.Phone, u.Role, u.ParentUserId);
 }

@@ -1,8 +1,8 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
-using Microsoft.EntityFrameworkCore;
-using UserService.Persistence.Data;
+using Microsoft.Extensions.DependencyInjection;
 using UserService.Domain.Abstraction.Repositories;
+using UserService.Persistence.Data;
 using UserService.Persistence.Repositories;
 
 namespace UserService.Persistence.Extensions;

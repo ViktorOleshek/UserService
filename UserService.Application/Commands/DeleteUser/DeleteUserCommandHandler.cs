@@ -1,9 +1,11 @@
+using FluentResults;
 using MediatR;
 using UserService.Domain.Abstraction.Repositories;
+using UserService.Domain.Constants.Errors;
 
 namespace UserService.Application.Commands.DeleteUser;
 
-public class DeleteUserCommandHandler : IRequestHandler<DeleteUserCommand>
+public class DeleteUserCommandHandler : IRequestHandler<DeleteUserCommand, Result>
 {
     private readonly IUnitOfWork _uow;
 
@@ -12,12 +14,14 @@ public class DeleteUserCommandHandler : IRequestHandler<DeleteUserCommand>
         _uow = uow;
     }
 
-    public async Task Handle(DeleteUserCommand request, CancellationToken cancellationToken)
+    public async Task<Result> Handle(DeleteUserCommand request, CancellationToken cancellationToken)
     {
-        var user = await _uow.Users.GetByIdAsync(request.Id, cancellationToken) 
-            ?? throw new KeyNotFoundException($"User with id {request.Id} not found");
+        var user = await _uow.Users.GetByIdAsync(request.Id, cancellationToken);
+        if (user is null)
+            return Result.Fail(UserError.NotFound(request.Id));
 
         _uow.Users.Remove(user);
         await _uow.SaveChangesAsync(cancellationToken);
+        return Result.Ok();
     }
 }

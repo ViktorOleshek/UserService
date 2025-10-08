@@ -21,7 +21,14 @@ public class UsersController : ControllerBase
     public async Task<ActionResult<UserDto>> Create([FromBody] CreateUserRequest request, CancellationToken ct)
     {
         var command = new CreateUserCommand(request.FullName, request.Email, request.Phone, request.Role, request.ParentUserId);
-        var created = await _mediator.Send(command, ct);
+        var result = await _mediator.Send(command, ct);
+        if (result.IsFailed)
+        {
+            var hasEmail = result.Errors.Any(e => e.Metadata.ContainsKey("email"));
+            if (hasEmail) return Conflict(result.Errors.First().Message);
+            return BadRequest(result.Errors.First().Message);
+        }
+        var created = result.Value;
         return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
     }
 
@@ -30,8 +37,12 @@ public class UsersController : ControllerBase
     public async Task<ActionResult<UserDto>> GetById([FromRoute] int id, CancellationToken ct)
     {
         var query = new GetUserByIdQuery(id);
-        var dto = await _mediator.Send(query, ct);
-        return dto is null ? NotFound() : Ok(dto);
+        var result = await _mediator.Send(query, ct);
+        if (result.IsFailed)
+        {
+            return NotFound(result.Errors.First().Message);
+        }
+        return Ok(result.Value);
     }
 
     [HttpPut("{id:int}")]
@@ -39,8 +50,14 @@ public class UsersController : ControllerBase
     public async Task<ActionResult<UserDto>> Update([FromRoute] int id, [FromBody] UpdateUserRequest request, CancellationToken ct)
     {
         var command = new UpdateUserCommand(id, request.FullName, request.Phone, request.Role, request.ParentUserId);
-        var dto = await _mediator.Send(command, ct);
-        return Ok(dto);
+        var result = await _mediator.Send(command, ct);
+        if (result.IsFailed)
+        {
+            var notFound = result.Errors.Any(e => e.Metadata.ContainsKey("userId"));
+            if (notFound) return NotFound(result.Errors.First().Message);
+            return BadRequest(result.Errors.First().Message);
+        }
+        return Ok(result.Value);
     }
 
     [HttpDelete("{id:int}")]
@@ -48,7 +65,13 @@ public class UsersController : ControllerBase
     public async Task<IActionResult> Delete([FromRoute] int id, CancellationToken ct)
     {
         var command = new DeleteUserCommand(id);
-        await _mediator.Send(command, ct);
+        var result = await _mediator.Send(command, ct);
+        if (result.IsFailed)
+        {
+            var notFound = result.Errors.Any(e => e.Metadata.ContainsKey("userId"));
+            if (notFound) return NotFound(result.Errors.First().Message);
+            return BadRequest(result.Errors.First().Message);
+        }
         return NoContent();
     }
 }
