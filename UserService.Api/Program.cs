@@ -1,4 +1,5 @@
 using UserService.Api.Extensions;
+using UserService.Api.Grpc;
 using UserService.Application.Extensions;
 using UserService.Infrastructure.Extensions;
 using UserService.Persistence.Extensions;
@@ -12,6 +13,10 @@ services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 services.AddOpenApi();
 
+// Add gRPC services
+services.AddGrpc();
+services.AddGrpcReflection();
+
 services.AddPersistence(configuration)
         .AddInfrastructure(configuration)
         .AddApplication()
@@ -23,6 +28,7 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.MapGrpcReflectionService();
 }
 
 app.UseHttpsRedirection();
@@ -30,5 +36,8 @@ app.UseHttpsRedirection();
 app.UseAuthorization();
 
 app.MapControllers();
+
+// Map gRPC services
+app.MapGrpcService<UserGrpcService>();
 
 app.Run();

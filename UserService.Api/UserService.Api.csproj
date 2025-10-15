@@ -8,6 +8,8 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="9.0.9" />
+    <PackageReference Include="Grpc.AspNetCore" Version="2.68.0" />
+    <PackageReference Include="Grpc.AspNetCore.Server.Reflection" Version="2.68.0" />
   </ItemGroup>
 
   <ItemGroup>
@@ -19,6 +21,7 @@
     <ProjectReference Include="..\UserService.Domain\UserService.Domain.csproj" />
     <ProjectReference Include="..\UserService.Infrastructure\UserService.Infrastructure.csproj" />
     <ProjectReference Include="..\UserService.Persistence\UserService.Persistence.csproj" />
+    <ProjectReference Include="..\..\Shared\Shared.Protos\Shared.Protos.csproj" />
   </ItemGroup>
 
 </Project>

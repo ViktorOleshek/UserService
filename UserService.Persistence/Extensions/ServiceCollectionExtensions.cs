@@ -9,15 +9,12 @@ namespace UserService.Persistence.Extensions;
 
 public static class ServiceCollectionExtensions
 {
-    public static IServiceCollection AddPersistence(this IServiceCollection services, IConfiguration? configuration = null)
+    public static IServiceCollection AddPersistence(this IServiceCollection services, IConfiguration configuration)
     {
-        if (configuration is not null)
+        var connectionString = configuration.GetConnectionString("UserDb");
+        if (!string.IsNullOrWhiteSpace(connectionString))
         {
-            var connectionString = configuration.GetConnectionString("UserDb");
-            if (!string.IsNullOrWhiteSpace(connectionString))
-            {
-                services.AddDbContext<UserDbContext>(options => options.UseNpgsql(connectionString));
-            }
+            services.AddDbContext<UserDbContext>(options => options.UseNpgsql(connectionString));
         }
 
         services.AddScoped<IUserRepository, UserRepository>();
