@@ -8,5 +8,3 @@ public class User : BaseEntity<int>
     public string Role { get; set; } = default!; // Admin/Teacher/Student/Parent
     public int? ParentUserId { get; set; }
 }
-
-

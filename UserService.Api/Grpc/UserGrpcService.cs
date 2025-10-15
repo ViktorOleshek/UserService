@@ -30,15 +30,21 @@ public class UserGrpcService : Shared.Protos.User.UserService.UserServiceBase
         }
 
         var user = result.Value;
-        return new UserResponse
+        var response = new UserResponse
         {
             Id = user.Id,
             FullName = user.FullName,
             Email = user.Email,
             Phone = user.Phone,
             Role = user.Role,
-            ParentUserId = user.ParentUserId,
         };
+
+        if (user.ParentUserId.HasValue)
+        {
+            response.ParentUserId = user.ParentUserId.Value;
+        }
+
+        return response;
     }
 
     public override async Task<GetUsersByIdsResponse> GetUsersByIds(GetUsersByIdsRequest request, ServerCallContext context)
@@ -55,15 +61,21 @@ public class UserGrpcService : Shared.Protos.User.UserService.UserServiceBase
             if (result.IsSuccess)
             {
                 var user = result.Value;
-                response.Users.Add(new UserResponse
+                var userResponse = new UserResponse
                 {
                     Id = user.Id,
                     FullName = user.FullName,
                     Email = user.Email,
                     Phone = user.Phone,
                     Role = user.Role,
-                    ParentUserId = user.ParentUserId,
-                });
+                };
+
+                if (user.ParentUserId.HasValue)
+                {
+                    userResponse.ParentUserId = user.ParentUserId.Value;
+                }
+
+                response.Users.Add(userResponse);
             }
             else
             {

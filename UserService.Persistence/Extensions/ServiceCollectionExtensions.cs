@@ -12,10 +12,7 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddPersistence(this IServiceCollection services, IConfiguration configuration)
     {
         var connectionString = configuration.GetConnectionString("UserDb");
-        if (!string.IsNullOrWhiteSpace(connectionString))
-        {
-            services.AddDbContext<UserDbContext>(options => options.UseNpgsql(connectionString));
-        }
+        services.AddDbContext<UserDbContext>(options => options.UseNpgsql(connectionString));
 
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();

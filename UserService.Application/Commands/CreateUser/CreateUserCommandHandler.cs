@@ -27,7 +27,7 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Resul
             Email = request.Email,
             Phone = request.Phone,
             Role = request.Role,
-            ParentUserId = request.ParentUserId
+            ParentUserId = request.ParentUserId,
         };
 
         await _uow.Users.AddAsync(user, cancellationToken);

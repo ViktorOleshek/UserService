@@ -3,6 +3,7 @@ using MediatR;
 using UserService.Domain.Abstraction.Repositories;
 using UserService.Domain.Constants.Errors;
 using UserService.Domain.Contracts;
+using UserService.Domain.Entities;
 
 namespace UserService.Application.Commands.UpdateUser;
 
@@ -32,6 +33,12 @@ public class UpdateUserCommandHandler : IRequestHandler<UpdateUserCommand, Resul
         return Result.Ok(Map(user));
     }
 
-    private static UserDto Map(UserService.Domain.Entities.User u) =>
-        new(u.Id, u.FullName, u.Email, u.Phone, u.Role, u.ParentUserId);
+    private static UserDto Map(User u) =>
+        new(
+            u.Id,
+            u.FullName,
+            u.Email,
+            u.Phone,
+            u.Role,
+            u.ParentUserId);
 }
