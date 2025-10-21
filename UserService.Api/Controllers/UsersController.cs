@@ -17,7 +17,6 @@ public class UsersController : ControllerBase
     public UsersController(IMediator mediator) => _mediator = mediator;
 
     [HttpPost]
-    [Authorize(Roles = "Admin")]
     public async Task<ActionResult<UserDto>> Create([FromBody] CreateUserRequest request, CancellationToken ct)
     {
         var command = new CreateUserCommand(request.FullName, request.Email, request.Phone, request.Role, request.ParentUserId);
