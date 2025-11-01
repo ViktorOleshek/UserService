@@ -7,6 +7,7 @@ using UserService.Application.Commands.UpdateUser;
 using UserService.Application.Queries.GetAllUsers;
 using UserService.Application.Queries.GetUserById;
 using UserService.Domain.Contracts;
+using System.ComponentModel.DataAnnotations;
 
 namespace UserService.Api.Controllers;
 
@@ -88,4 +89,23 @@ public class UsersController : ControllerBase
         }
         return NoContent();
     }
+
+    [HttpPost("by-ids")]
+    [Authorize]
+    public async Task<ActionResult<List<UserDto>>> GetByIds([FromBody] GetUsersByIdsRequest request, CancellationToken ct)
+    {
+        var users = new List<UserDto>();
+        foreach (var userId in request.Ids)
+        {
+            var query = new GetUserByIdQuery(userId);
+            var result = await _mediator.Send(query, ct);
+            if (result.IsSuccess)
+            {
+                users.Add(result.Value);
+            }
+        }
+        return Ok(users);
+    }
 }
+
+public record GetUsersByIdsRequest([Required] List<int> Ids);

@@ -13,6 +13,7 @@ public static class ServiceCollectionExtensions
     {
         services.AddOptions();
         services.AddHttpClient<IAuthServiceClient, AuthServiceClient>();
+        services.AddScoped<IAuthGrpcClient, AuthGrpcClient>();
         return services;
     }
 }
