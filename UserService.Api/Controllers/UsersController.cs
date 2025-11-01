@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using UserService.Application.Commands.CreateUser;
 using UserService.Application.Commands.DeleteUser;
 using UserService.Application.Commands.UpdateUser;
+using UserService.Application.Queries.GetAllUsers;
 using UserService.Application.Queries.GetUserById;
 using UserService.Domain.Contracts;
 
@@ -16,7 +17,21 @@ public class UsersController : ControllerBase
     private readonly IMediator _mediator;
     public UsersController(IMediator mediator) => _mediator = mediator;
 
+    [HttpGet]
+    [Authorize]
+    public async Task<ActionResult<List<UserDto>>> GetAll(CancellationToken ct)
+    {
+        var query = new GetAllUsersQuery();
+        var result = await _mediator.Send(query, ct);
+        if (result.IsFailed)
+        {
+            return BadRequest(result.Errors.First().Message);
+        }
+        return Ok(result.Value);
+    }
+
     [HttpPost]
+    [Authorize(Roles = "Admin")]
     public async Task<ActionResult<UserDto>> Create([FromBody] CreateUserRequest request, CancellationToken ct)
     {
         var command = new CreateUserCommand(request.FullName, request.Email, request.Login, request.Phone, request.Role, request.ParentUserId);
@@ -45,7 +60,7 @@ public class UsersController : ControllerBase
     }
 
     [HttpPut("{id:int}")]
-    [Authorize(Roles = "Admin,Teacher")]
+    [Authorize(Roles = "Admin")]
     public async Task<ActionResult<UserDto>> Update([FromRoute] int id, [FromBody] UpdateUserRequest request, CancellationToken ct)
     {
         var command = new UpdateUserCommand(id, request.FullName, request.Email, request.Login, request.Phone, request.Role, request.ParentUserId);
