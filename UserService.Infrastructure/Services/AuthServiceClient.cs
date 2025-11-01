@@ -17,13 +17,13 @@ public class AuthServiceClient : IAuthServiceClient
         _authServiceUrl = configuration["Services:AuthService:Url"] ?? "https://localhost:7001";
     }
 
-    public async Task<bool> CreateUserAsync(int userId, string email, string role, CancellationToken cancellationToken = default)
+    public async Task<bool> CreateUserAsync(int userId, string login, string role, CancellationToken cancellationToken = default)
     {
         try
         {
-            _logger.LogInformation("Creating user in AuthService: {UserId}, {Email}, {Role}", userId, email, role);
+            _logger.LogInformation("Creating user in AuthService: {UserId}, {Login}, {Role}", userId, login, role);
 
-            var payload = new { userId, email, role };
+            var payload = new { userId, login, role };
             var content = new StringContent(System.Text.Json.JsonSerializer.Serialize(payload), System.Text.Encoding.UTF8, "application/json");
             
             var response = await _httpClient.PostAsync($"{_authServiceUrl}/api/auth/sync/create", content, cancellationToken);
@@ -44,13 +44,13 @@ public class AuthServiceClient : IAuthServiceClient
         }
     }
 
-    public async Task<bool> UpdateUserAsync(int userId, string role, CancellationToken cancellationToken = default)
+    public async Task<bool> UpdateUserAsync(int userId, string login, string role, CancellationToken cancellationToken = default)
     {
         try
         {
-            _logger.LogInformation("Updating user in AuthService: {UserId}, {Role}", userId, role);
+            _logger.LogInformation("Updating user in AuthService: {UserId}, {Login}, {Role}", userId, login, role);
 
-            var payload = new { userId, role };
+            var payload = new { userId, login, role };
             var content = new StringContent(System.Text.Json.JsonSerializer.Serialize(payload), System.Text.Encoding.UTF8, "application/json");
             
             var response = await _httpClient.PutAsync($"{_authServiceUrl}/api/auth/sync/update", content, cancellationToken);

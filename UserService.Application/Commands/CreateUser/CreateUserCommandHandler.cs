@@ -36,7 +36,7 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Resul
         await _uow.SaveChangesAsync(cancellationToken);
 
         // Sync with AuthService
-        await _authServiceClient.CreateUserAsync(user.Id, user.Email, request.Role, cancellationToken);
+        await _authServiceClient.CreateUserAsync(user.Id, request.Login, request.Role, cancellationToken);
 
         return Result.Ok(Map(user));
     }

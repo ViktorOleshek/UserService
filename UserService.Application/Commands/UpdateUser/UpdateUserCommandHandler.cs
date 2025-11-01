@@ -33,7 +33,7 @@ public class UpdateUserCommandHandler : IRequestHandler<UpdateUserCommand, Resul
         await _uow.SaveChangesAsync(cancellationToken);
 
         // Sync with AuthService
-        await _authServiceClient.UpdateUserAsync(user.Id, request.Role, cancellationToken);
+        await _authServiceClient.UpdateUserAsync(user.Id, request.Login,request.Role, cancellationToken);
 
         return Result.Ok(Map(user));
     }

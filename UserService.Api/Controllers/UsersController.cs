@@ -19,7 +19,7 @@ public class UsersController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<UserDto>> Create([FromBody] CreateUserRequest request, CancellationToken ct)
     {
-        var command = new CreateUserCommand(request.FullName, request.Email, request.Phone, request.Role, request.ParentUserId);
+        var command = new CreateUserCommand(request.FullName, request.Email, request.Login, request.Phone, request.Role, request.ParentUserId);
         var result = await _mediator.Send(command, ct);
         if (result.IsFailed)
         {
@@ -48,7 +48,7 @@ public class UsersController : ControllerBase
     [Authorize(Roles = "Admin,Teacher")]
     public async Task<ActionResult<UserDto>> Update([FromRoute] int id, [FromBody] UpdateUserRequest request, CancellationToken ct)
     {
-        var command = new UpdateUserCommand(id, request.FullName, request.Phone, request.Role, request.ParentUserId);
+        var command = new UpdateUserCommand(id, request.FullName, request.Email, request.Login, request.Phone, request.Role, request.ParentUserId);
         var result = await _mediator.Send(command, ct);
         if (result.IsFailed)
         {
