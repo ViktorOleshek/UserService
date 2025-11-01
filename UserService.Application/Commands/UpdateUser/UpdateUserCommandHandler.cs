@@ -11,12 +11,12 @@ namespace UserService.Application.Commands.UpdateUser;
 public class UpdateUserCommandHandler : IRequestHandler<UpdateUserCommand, Result<UserDto>>
 {
     private readonly IUnitOfWork _uow;
-    private readonly IAuthServiceClient _authServiceClient;
+    private readonly IAuthGrpcClient _authGrpcClient;
 
-    public UpdateUserCommandHandler(IUnitOfWork uow, IAuthServiceClient authServiceClient)
+    public UpdateUserCommandHandler(IUnitOfWork uow, IAuthGrpcClient authGrpcClient)
     {
         _uow = uow;
-        _authServiceClient = authServiceClient;
+        _authGrpcClient = authGrpcClient;
     }
 
     public async Task<Result<UserDto>> Handle(UpdateUserCommand request, CancellationToken cancellationToken)
@@ -32,8 +32,8 @@ public class UpdateUserCommandHandler : IRequestHandler<UpdateUserCommand, Resul
         _uow.Users.Update(user);
         await _uow.SaveChangesAsync(cancellationToken);
 
-        // Sync with AuthService
-        await _authServiceClient.UpdateUserAsync(user.Id, request.Login,request.Role, cancellationToken);
+        // Sync with AuthService via gRPC
+        await _authGrpcClient.UpdateUserAsync(user.Id, request.Login, request.Password, request.Role, cancellationToken);
 
         return Result.Ok(Map(user));
     }

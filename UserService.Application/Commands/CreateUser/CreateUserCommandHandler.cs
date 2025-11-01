@@ -11,12 +11,12 @@ namespace UserService.Application.Commands.CreateUser;
 public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Result<UserDto>>
 {
     private readonly IUnitOfWork _uow;
-    private readonly IAuthServiceClient _authServiceClient;
+    private readonly IAuthGrpcClient _authGrpcClient;
 
-    public CreateUserCommandHandler(IUnitOfWork uow, IAuthServiceClient authServiceClient)
+    public CreateUserCommandHandler(IUnitOfWork uow, IAuthGrpcClient authGrpcClient)
     {
         _uow = uow;
-        _authServiceClient = authServiceClient;
+        _authGrpcClient = authGrpcClient;
     }
 
     public async Task<Result<UserDto>> Handle(CreateUserCommand request, CancellationToken cancellationToken)
@@ -35,8 +35,8 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Resul
         await _uow.Users.AddAsync(user, cancellationToken);
         await _uow.SaveChangesAsync(cancellationToken);
 
-        // Sync with AuthService
-        await _authServiceClient.CreateUserAsync(user.Id, request.Login, request.Role, cancellationToken);
+        // Sync with AuthService via gRPC
+        await _authGrpcClient.CreateUserAsync(user.Id, request.Login, request.Password, request.Role, cancellationToken);
 
         return Result.Ok(Map(user));
     }

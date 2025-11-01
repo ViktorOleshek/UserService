@@ -9,12 +9,12 @@ namespace UserService.Application.Commands.DeleteUser;
 public class DeleteUserCommandHandler : IRequestHandler<DeleteUserCommand, Result>
 {
     private readonly IUnitOfWork _uow;
-    private readonly IAuthServiceClient _authServiceClient;
+    private readonly IAuthGrpcClient _authGrpcClient;
 
-    public DeleteUserCommandHandler(IUnitOfWork uow, IAuthServiceClient authServiceClient)
+    public DeleteUserCommandHandler(IUnitOfWork uow, IAuthGrpcClient authGrpcClient)
     {
         _uow = uow;
-        _authServiceClient = authServiceClient;
+        _authGrpcClient = authGrpcClient;
     }
 
     public async Task<Result> Handle(DeleteUserCommand request, CancellationToken cancellationToken)
@@ -26,8 +26,8 @@ public class DeleteUserCommandHandler : IRequestHandler<DeleteUserCommand, Resul
         _uow.Users.Remove(user);
         await _uow.SaveChangesAsync(cancellationToken);
 
-        // Sync with AuthService
-        await _authServiceClient.DeleteUserAsync(user.Id, cancellationToken);
+        // Sync with AuthService via gRPC
+        await _authGrpcClient.DeleteUserAsync(user.Id, cancellationToken);
 
         return Result.Ok();
     }

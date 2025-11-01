@@ -12,7 +12,6 @@ public static class ServiceCollectionExtensions
         IConfiguration configuration)
     {
         services.AddOptions();
-        services.AddHttpClient<IAuthServiceClient, AuthServiceClient>();
         services.AddScoped<IAuthGrpcClient, AuthGrpcClient>();
         return services;
     }
