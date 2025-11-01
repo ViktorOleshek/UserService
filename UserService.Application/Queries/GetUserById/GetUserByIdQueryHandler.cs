@@ -25,5 +25,5 @@ public class GetUserByIdQueryHandler : IRequestHandler<GetUserByIdQuery, Result<
     }
 
     private static UserDto Map(UserService.Domain.Entities.User u) =>
-        new(u.Id, u.FullName, u.Email, u.Phone, u.Role, u.ParentUserId);
+        new(u.Id, u.FullName, u.Email, u.Phone, u.ParentUserId);
 }

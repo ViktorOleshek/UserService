@@ -36,7 +36,6 @@ public class UserGrpcService : Shared.Protos.User.UserService.UserServiceBase
             FullName = user.FullName,
             Email = user.Email,
             Phone = user.Phone,
-            Role = user.Role,
         };
 
         if (user.ParentUserId.HasValue)
@@ -67,7 +66,6 @@ public class UserGrpcService : Shared.Protos.User.UserService.UserServiceBase
                     FullName = user.FullName,
                     Email = user.Email,
                     Phone = user.Phone,
-                    Role = user.Role,
                 };
 
                 if (user.ParentUserId.HasValue)

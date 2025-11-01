@@ -1,5 +1,7 @@
-﻿using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using UserService.Domain.Abstraction.Services;
+using UserService.Infrastructure.Services;
 
 namespace UserService.Infrastructure.Extensions;
 
@@ -10,6 +12,7 @@ public static class ServiceCollectionExtensions
         IConfiguration configuration)
     {
         services.AddOptions();
+        services.AddHttpClient<IAuthServiceClient, AuthServiceClient>();
         return services;
     }
 }

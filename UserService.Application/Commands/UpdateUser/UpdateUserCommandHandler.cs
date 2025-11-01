@@ -1,6 +1,7 @@
 using FluentResults;
 using MediatR;
 using UserService.Domain.Abstraction.Repositories;
+using UserService.Domain.Abstraction.Services;
 using UserService.Domain.Constants.Errors;
 using UserService.Domain.Contracts;
 using UserService.Domain.Entities;
@@ -10,10 +11,12 @@ namespace UserService.Application.Commands.UpdateUser;
 public class UpdateUserCommandHandler : IRequestHandler<UpdateUserCommand, Result<UserDto>>
 {
     private readonly IUnitOfWork _uow;
+    private readonly IAuthServiceClient _authServiceClient;
 
-    public UpdateUserCommandHandler(IUnitOfWork uow)
+    public UpdateUserCommandHandler(IUnitOfWork uow, IAuthServiceClient authServiceClient)
     {
         _uow = uow;
+        _authServiceClient = authServiceClient;
     }
 
     public async Task<Result<UserDto>> Handle(UpdateUserCommand request, CancellationToken cancellationToken)
@@ -24,11 +27,13 @@ public class UpdateUserCommandHandler : IRequestHandler<UpdateUserCommand, Resul
 
         user.FullName = request.FullName;
         user.Phone = request.Phone;
-        user.Role = request.Role;
         user.ParentUserId = request.ParentUserId;
 
         _uow.Users.Update(user);
         await _uow.SaveChangesAsync(cancellationToken);
+
+        // Sync with AuthService
+        await _authServiceClient.UpdateUserAsync(user.Id, request.Role, cancellationToken);
 
         return Result.Ok(Map(user));
     }
@@ -39,6 +44,5 @@ public class UpdateUserCommandHandler : IRequestHandler<UpdateUserCommand, Resul
             u.FullName,
             u.Email,
             u.Phone,
-            u.Role,
             u.ParentUserId);
 }

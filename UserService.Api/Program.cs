@@ -1,5 +1,6 @@
 using UserService.Api.Extensions;
 using UserService.Api.Grpc;
+using UserService.Api.Middleware;
 using UserService.Application.Extensions;
 using UserService.Infrastructure.Extensions;
 using UserService.Persistence.Extensions;
@@ -38,6 +39,9 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+// Apply exception handling middleware
+app.UseExceptionHandling();
 
 app.UseAuthorization();
 
