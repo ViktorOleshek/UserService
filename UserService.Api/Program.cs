@@ -4,6 +4,8 @@ using UserService.Api.Middleware;
 using UserService.Application.Extensions;
 using UserService.Infrastructure.Extensions;
 using UserService.Persistence.Extensions;
+using UserService.Persistence.Data;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 var services = builder.Services;
@@ -18,12 +20,22 @@ services.AddOpenApi();
 services.AddGrpc();
 services.AddGrpcReflection();
 
+// Add health checks
+services.AddHealthChecks();
+
 services.AddPersistence(configuration)
         .AddInfrastructure(configuration)
         .AddApplication()
         .AddApi(configuration);
 
 var app = builder.Build();
+
+// Apply database migrations
+using (var scope = app.Services.CreateScope())
+{
+    var context = scope.ServiceProvider.GetRequiredService<UserDbContext>();
+    context.Database.Migrate();
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -38,7 +50,11 @@ if (app.Environment.IsDevelopment())
     });
 }
 
-app.UseHttpsRedirection();
+// Only use HTTPS redirection in development
+if (app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
 
 // Apply exception handling middleware
 app.UseExceptionHandling();
@@ -50,5 +66,8 @@ app.MapControllers();
 
 // Map gRPC services
 app.MapGrpcService<UserGrpcService>();
+
+// Map health check endpoint
+app.MapHealthChecks("/health");
 
 app.Run();
