@@ -17,13 +17,27 @@ public class AuthGrpcClient : IAuthGrpcClient
         _authServiceUrl = configuration["GrpcServices:AuthServiceUrl"];
     }
 
+    private GrpcChannel CreateChannel()
+    {
+        _logger.LogInformation("Creating gRPC channel to: {AuthServiceUrl}", _authServiceUrl);
+        
+        var httpHandler = new HttpClientHandler();
+        httpHandler.ServerCertificateCustomValidationCallback = 
+            HttpClientHandler.DangerousAcceptAnyServerCertificateValidator;
+            
+        return GrpcChannel.ForAddress(_authServiceUrl, new GrpcChannelOptions
+        {
+            HttpHandler = httpHandler
+        });
+    }
+
     public async Task<string?> GetUserRoleAsync(int userId, CancellationToken cancellationToken = default)
     {
         try
         {
             _logger.LogInformation("Getting user role from AuthService for userId: {UserId}", userId);
 
-            using var channel = GrpcChannel.ForAddress(_authServiceUrl);
+            using var channel = CreateChannel();
             var client = new AuthService.AuthServiceClient(channel);
             
             var request = new GetUserRoleRequest { UserId = userId };
@@ -45,7 +59,7 @@ public class AuthGrpcClient : IAuthGrpcClient
         {
             _logger.LogInformation("Creating user in AuthService via gRPC: {UserId}, {Login}, {Role}", userId, login, role);
 
-            using var channel = GrpcChannel.ForAddress(_authServiceUrl);
+            using var channel = CreateChannel();
             var client = new AuthService.AuthServiceClient(channel);
             
             var request = new CreateUserRequest
@@ -73,7 +87,7 @@ public class AuthGrpcClient : IAuthGrpcClient
         {
             _logger.LogInformation("Updating user in AuthService via gRPC: {UserId}, {Login}, {Role}", userId, login, role);
 
-            using var channel = GrpcChannel.ForAddress(_authServiceUrl);
+            using var channel = CreateChannel();
             var client = new AuthService.AuthServiceClient(channel);
             
             var request = new UpdateUserRequest
@@ -101,7 +115,7 @@ public class AuthGrpcClient : IAuthGrpcClient
         {
             _logger.LogInformation("Deleting user in AuthService via gRPC: {UserId}", userId);
 
-            using var channel = GrpcChannel.ForAddress(_authServiceUrl);
+            using var channel = CreateChannel();
             var client = new AuthService.AuthServiceClient(channel);
             
             var request = new DeleteUserRequest { UserId = userId };
