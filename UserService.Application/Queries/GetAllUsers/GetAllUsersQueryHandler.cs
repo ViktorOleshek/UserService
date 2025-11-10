@@ -24,8 +24,8 @@ public class GetAllUsersQueryHandler : IRequestHandler<GetAllUsersQuery, Result<
 
         foreach (var user in users)
         {
-            var role = await _authGrpcClient.GetUserRoleAsync(user.Id, cancellationToken);
-            userDtos.Add(new UserDto(user.Id, user.FullName, user.Email, user.Phone, user.ParentUserId, role));
+            var (login, role) = await _authGrpcClient.GetUserInfoAsync(user.Id, cancellationToken);
+            userDtos.Add(new UserDto(user.Id, user.FullName, user.Email, user.Phone, user.ParentUserId, role, login));
         }
 
         return Result.Ok(userDtos);

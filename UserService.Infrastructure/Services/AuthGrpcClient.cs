@@ -53,6 +53,28 @@ public class AuthGrpcClient : IAuthGrpcClient
         }
     }
 
+    public async Task<(string? Login, string? Role)> GetUserInfoAsync(int userId, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            _logger.LogInformation("Getting user info from AuthService for userId: {UserId}", userId);
+
+            using var channel = CreateChannel();
+            var client = new AuthService.AuthServiceClient(channel);
+            
+            var request = new GetUserInfoRequest { UserId = userId };
+            var response = await client.GetUserInfoAsync(request, cancellationToken: cancellationToken);
+            
+            _logger.LogInformation("Retrieved info for userId: {UserId}, login: {Login}, role: {Role}", userId, response.Login, response.Role);
+            return (response.Login, response.Role);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error while getting user info from AuthService for userId: {UserId}", userId);
+            return (null, null);
+        }
+    }
+
     public async Task<bool> CreateUserAsync(int userId, string login, string password, string role, CancellationToken cancellationToken = default)
     {
         try

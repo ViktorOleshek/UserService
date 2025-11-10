@@ -36,10 +36,12 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Resul
         await _uow.SaveChangesAsync(cancellationToken);
 
         // Sync with AuthService via gRPC
-        await _authGrpcClient.CreateUserAsync(user.Id, request.Login, request.Password, request.Role, cancellationToken);
+        await _authGrpcClient.CreateUserAsync(user.Id, request.Login, request.Password, request.Role,
+            cancellationToken);
 
-        return Result.Ok(Map(user));
+        // Get created user info from AuthService
+        var (login, role) = await _authGrpcClient.GetUserInfoAsync(user.Id, cancellationToken);
+
+        return Result.Ok(new UserDto(user.Id, user.FullName, user.Email, user.Phone, user.ParentUserId, role, login));
     }
-
-    private static UserDto Map(User u) => new(u.Id, u.FullName, u.Email, u.Phone, u.ParentUserId);
 }

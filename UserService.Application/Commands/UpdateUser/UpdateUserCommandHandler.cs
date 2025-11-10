@@ -35,14 +35,16 @@ public class UpdateUserCommandHandler : IRequestHandler<UpdateUserCommand, Resul
         // Sync with AuthService via gRPC
         await _authGrpcClient.UpdateUserAsync(user.Id, request.Login, request.Password, request.Role, cancellationToken);
 
-        return Result.Ok(Map(user));
-    }
+        // Get updated info from AuthService
+        var (login, role) = await _authGrpcClient.GetUserInfoAsync(user.Id, cancellationToken);
 
-    private static UserDto Map(User u) =>
-        new(
-            u.Id,
-            u.FullName,
-            u.Email,
-            u.Phone,
-            u.ParentUserId);
+        return Result.Ok(new UserDto(
+            user.Id,
+            user.FullName,
+            user.Email,
+            user.Phone,
+            user.ParentUserId,
+            role,
+            login));
+    }
 }
