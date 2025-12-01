@@ -8,6 +8,8 @@ using UserService.Persistence.Data;
 using Microsoft.EntityFrameworkCore;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
+using MediatR;
+using UserService.Application.Commands.CreateUser;
 
 var builder = WebApplication.CreateBuilder(args);
 var services = builder.Services;
@@ -63,11 +65,55 @@ services.AddOpenTelemetry()
 
 var app = builder.Build();
 
-// Apply database migrations
+// Apply database migrations and seed data
 using (var scope = app.Services.CreateScope())
 {
     var context = scope.ServiceProvider.GetRequiredService<UserDbContext>();
     context.Database.Migrate();
+    
+    // Seed initial users if database is empty
+    if (!context.Users.Any())
+    {
+        var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+        
+        var seedUsers = new[]
+        {
+            new { FullName = "adminUser", Email = "adminUser@gmail.com", Login = "adminUser", Phone = "9876543210", Password = "Qwe123123*", Role = "Admin" },
+            new { FullName = "studentUser", Email = "studentUser@gmail.com", Login = "studentUser", Phone = "1234567890", Password = "Qwe123123*", Role = "Student" },
+            new { FullName = "teacherUser", Email = "teacherUser@gmail.com", Login = "teacherUser", Phone = "0987654321", Password = "Qwe123123*", Role = "Teacher" },
+            new { FullName = "parentUser", Email = "parentUser@gmail.com", Login = "parentUser", Phone = "1122334455", Password = "Qwe123123*", Role = "Parent" }
+        };
+        
+        foreach (var seedUser in seedUsers)
+        {
+            try
+            {
+                var command = new CreateUserCommand(
+                    seedUser.FullName,
+                    seedUser.Email,
+                    seedUser.Login,
+                    seedUser.Password,
+                    seedUser.Phone,
+                    seedUser.Role,
+                    null);
+                
+                var result = await mediator.Send(command);
+                
+                if (result.IsSuccess)
+                {
+                    Console.WriteLine($"Successfully seeded user: {seedUser.Login} ({seedUser.Role})");
+                }
+                else
+                {
+                    Console.WriteLine($"Failed to seed user {seedUser.Login}: {result.Errors.FirstOrDefault()?.Message}");
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Exception while seeding user {seedUser.Login}: {ex.Message}");
+            }
+        }
+    }
 }
 
 // Configure the HTTP request pipeline.
